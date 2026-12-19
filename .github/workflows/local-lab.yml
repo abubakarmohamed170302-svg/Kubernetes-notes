@@ -1,0 +1,65 @@
+name: Kubernetes local lab smoke test
+on:
+  push:
+    paths:
+      - 'labs/**'
+      - '.github/workflows/local-lab.yml'
+  pull_request:
+    paths:
+      - 'labs/**'
+      - '.github/workflows/local-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Create disposable Kubernetes cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          cluster_name: devops-lab
+          wait: 120s
+      - name: Apply and verify core manifests
+        run: |
+          kubectl config use-context kind-devops-lab
+          kubectl get nodes
+          for manifest in labs/0*.yaml; do kubectl apply -f "$manifest"; done
+          kubectl -n learning rollout status deployment/web --timeout=180s
+          kubectl -n learning get deployments,pods,svc,endpointslices,pdb
+      - name: Verify web traffic from the cluster
+        run: |
+          kubectl -n learning run http-check --image=busybox:1.36 --restart=Never --command -- sh -c 'wget -qO- http://web | grep -F "Hello from my Kubernetes learning lab!"'
+          kubectl -n learning wait --for=jsonpath='{.status.phase}'=Succeeded pod/http-check --timeout=120s
+          kubectl -n learning logs http-check
+      - name: Scale and verify self-healing
+        run: |
+          kubectl -n learning scale deployment/web --replicas=3
+          kubectl -n learning rollout status deployment/web --timeout=120s
+          pod=$(kubectl -n learning get pods -l app=web -o jsonpath='{.items[0].metadata.name}')
+          kubectl -n learning delete pod "$pod" --wait=true
+          kubectl -n learning rollout status deployment/web --timeout=120s
+          test "$(kubectl -n learning get deployment web -o jsonpath='{.status.readyReplicas}')" = 3
+          kubectl -n learning get pods
+      - name: Check RBAC
+        run: |
+          kubectl auth can-i list pods -n learning --as=system:serviceaccount:learning:pod-reader
+          test "$(kubectl auth can-i delete pods -n learning --as=system:serviceaccount:learning:pod-reader || true)" = no
+      - name: Check persistent storage
+        run: |
+          kubectl apply -f labs/optional-storage.yaml
+          kubectl -n learning wait --for=condition=Ready pod/storage-test --timeout=180s
+          kubectl -n learning exec storage-test -- sh -c 'echo persistence-proof >> /data/demo.txt'
+          kubectl -n learning delete pod storage-test --wait=true
+          kubectl apply -f labs/optional-storage.yaml
+          kubectl -n learning wait --for=condition=Ready pod/storage-test --timeout=180s
+          kubectl -n learning exec storage-test -- grep -F persistence-proof /data/demo.txt
+      - name: Diagnostics
+        if: always()
+        run: |
+          kubectl -n learning get pods,svc,pvc -o wide || true
+          kubectl -n learning get events --sort-by=.metadata.creationTimestamp || true
