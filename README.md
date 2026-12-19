@@ -48,6 +48,14 @@ Document what actually happened
 
 The manifests are learning configurations, not a production environment. The [automated local-cluster smoke test](https://github.com/abubakarmohamed170302-svg/Kubernetes-notes/actions/runs/50475394283) passed the core workload, service, scaling, RBAC and storage checks. The EKS assignment requires real AWS deployment and verification.
 
+### Hands-on lab evidence — 19 December 2026
+
+I ran the core exercises in a local Ubuntu VM using kind (Kubernetes v1.37.0). The application rolled out successfully, served HTTP traffic, scaled from two to three replicas, recovered from Pod deletion, enforced scoped RBAC permissions, and retained data across Pod recreation. I also inspected DNS, service endpoints, the disruption budget and application logs.
+
+[View the practical lab results and screenshots](./labs/README.md#local-execution-evidence).
+
+The local cluster was cleaned up after testing. Optional advanced exercises and the AWS EKS deployment remain separate from this completed local practice.
+
 ## Core Skills
 
 | Technology | Purpose |
@@ -70,5 +78,5 @@ Aspiring DevOps Engineer currently completing the CoderCo DevOps Academy.
 
 ## Review Status
 
-This is a first-pass learning reference covering the full topic outline, based on the course catalogue, introductory transcript review, official assignment hub and Kubernetes documentation. Individual lesson-by-lesson transcript verification and live exercises remain outstanding.
+This is a first-pass learning reference covering the full topic outline, based on the course catalogue, introductory transcript review, official assignment hub and Kubernetes documentation. The core local practice lab was tested manually and automatically. Individual lesson-by-lesson transcript verification, optional advanced exercises and a live AWS EKS deployment remain outstanding.
 

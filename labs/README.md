@@ -112,3 +112,64 @@ Expected: no learning cluster or namespace data remains. Deleting a namespace is
 ## Verification status
 
 The core lab now passed a [GitHub Actions smoke test on a disposable kind cluster](https://github.com/abubakarmohamed170302-svg/Kubernetes-notes/actions/runs/50475394283): deployment rollout, HTTP service access, scaling and Pod replacement, RBAC and PVC persistence. Optional NetworkPolicy and ingress exercises were not included in this run. A live EKS deployment remains outstanding.
+
+## Local execution evidence
+
+**19 December 2026 · Ubuntu VM · kind `devops-lab` · Kubernetes v1.37.0**
+
+The following screenshots are genuine results from my local practice session. They were cropped for readability; the RBAC image combines two adjacent command regions from the same screenshot. The addresses shown are local cluster addresses, not public cloud endpoints.
+
+### Cluster and deployment
+
+The control-plane node became Ready, the system Pods were Running, and the web Deployment rolled out with two available replicas. The Namespace, ConfigMap, Service, ServiceAccount, Role, RoleBinding and PodDisruptionBudget were created.
+
+![Ready cluster and successful deployment](screenshots/01-cluster-deployment.webp)
+
+### Application and port forwarding
+
+The application displayed the ConfigMap-provided page at `localhost:8080` through the Service.
+
+![Web application served through port forwarding](screenshots/02-web-application.webp)
+
+### Scaling and self-healing
+
+The Deployment scaled from two to three replicas. After deleting one web Pod, the controller created a replacement that became Ready, restoring three replicas.
+
+![Three replicas and replacement Pod after deletion](screenshots/03-scaling-self-healing.webp)
+
+### Role-based access control
+
+The scoped `pod-reader` service account was permitted to list Pods but not delete them.
+
+![RBAC authorisation tests returning yes and no](screenshots/04-rbac.webp)
+
+### Persistent volume
+
+The `learning-data` PVC was Bound with 1 GiB capacity and the storage test Pod could read the mounted file.
+
+![Bound PVC and successful file read](screenshots/05-persistent-volume.webp)
+
+### Data survives Pod recreation
+
+I appended the marker `retained-before-restart`, deleted only the storage test Pod, reapplied the manifest, and read the file from the recreated Pod. The marker was still present.
+
+![Persistent data retained after Pod recreation](screenshots/06-data-persistence.webp)
+
+### Service endpoints, availability and logs
+
+The EndpointSlice listed three web Pod endpoints. The PDB reported a minimum availability of one and two allowed disruptions. A readiness-probe request in the application log returned HTTP 200.
+
+![EndpointSlice, PodDisruptionBudget and HTTP 200 log](screenshots/07-service-endpoints-pdb-logs.webp)
+
+### DNS and in-cluster HTTP
+
+A short-name lookup returned additional NXDOMAIN responses for search suffixes despite resolving the namespace-qualified name. Retesting with the fully qualified DNS name succeeded, and an HTTP request from the storage test Pod returned the learning page.
+
+![Successful fully qualified Service DNS lookup and HTTP request](screenshots/08-dns-and-http.webp)
+
+### Cleanup and scope
+
+- The local cluster was deleted after the session (confirmed after the exercise).
+- The core workload, service access, self-healing, RBAC, PVC persistence and basic troubleshooting exercises were verified.
+- Optional NetworkPolicy, ingress and multi-node maintenance exercises are not demonstrated here.
+- An actual AWS EKS deployment remains outstanding; this local kind lab is not EKS evidence.
