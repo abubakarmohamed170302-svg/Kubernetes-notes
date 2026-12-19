@@ -111,4 +111,4 @@ Expected: no learning cluster or namespace data remains. Deleting a namespace is
 
 ## Verification status
 
-Manifest YAML and internal selectors have been checked statically. Docker, kind and kubectl are not available in the authoring environment, so the lab has not been executed against a real cluster. Expected outcomes are not claimed as completed tests.
+The core lab now passed a [GitHub Actions smoke test on a disposable kind cluster](https://github.com/abubakarmohamed170302-svg/Kubernetes-notes/actions/runs/50475394283): deployment rollout, HTTP service access, scaling and Pod replacement, RBAC and PVC persistence. Optional NetworkPolicy and ingress exercises were not included in this run. A live EKS deployment remains outstanding.

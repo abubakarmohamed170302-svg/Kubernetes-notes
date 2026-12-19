@@ -46,7 +46,7 @@ Document what actually happened
 
 [Local Kubernetes lab](./labs/README.md) contains example manifests and exercises for a local kind cluster, including Deployments, Services, probes, ConfigMaps, storage, RBAC and scheduling.
 
-The manifests are learning configurations, not a production environment. The YAML has been checked for parsing and basic internal relationships; actual cluster execution and screenshots are pending. The EKS assignment requires real AWS deployment and verification.
+The manifests are learning configurations, not a production environment. The [automated local-cluster smoke test](https://github.com/abubakarmohamed170302-svg/Kubernetes-notes/actions/runs/50475394283) passed the core workload, service, scaling, RBAC and storage checks. The EKS assignment requires real AWS deployment and verification.
 
 ## Core Skills
 
